@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duelo Cero</title>
+<style>
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0e1727;color:#edf5ff;font:17px system-ui,sans-serif}
+main{width:min(85vw,420px);padding:24px}h1{font-size:clamp(38px,9vw,64px);margin:0 0 10px;line-height:1}
+p{color:#b7c8dc}a,button{background:#ffd467;color:#142235;padding:10px 16px;border:0;border-radius:8px;font:inherit;font-weight:700;text-decoration:none}
+[hidden]{display:none!important}
+</style>
+<main><h1>Duelo Cero</h1><p id="status" role="status">Buscando el servidor…</p><a id="open" hidden>Jugar</a> <button id="retry" hidden>Reintentar</button></main>
+<script>
+const statusLine=document.getElementById('status');
+const openLink=document.getElementById('open');
+const retry=document.getElementById('retry');
+async function connect(){
+  retry.hidden=true;openLink.hidden=true;
+  statusLine.textContent='Buscando el servidor…';
+  try{
+    const response=await fetch('./servidor.json?t='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw new Error('directorio');
+    const data=await response.json();
+    const target=new URL(data.url);
+    if(target.protocol!=='https:'||target.username||target.password||target.pathname!=='/'||target.search||target.hash||target.origin===location.origin)throw new Error('servidor');
+    openLink.href=target.href;openLink.hidden=false;
+    statusLine.textContent='Abriendo el juego…';
+    location.replace(target.href);
+  }catch{
+    statusLine.textContent='El enlace del juego todavía no está disponible.';
+    retry.hidden=false;
+  }
+}
+retry.onclick=connect;
+connect();
+</script>
+</html>
